@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+.anamnese-form {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.anamnese-form textarea {width:100%;resize:vertical;font:inherit;border:1px solid #cfc5df;border-radius:9px;padding:10px;background:#fff;color:inherit}
+.anamnese-form .wide {grid-column:1/-1}.anamnese-data {display:grid;grid-template-columns:1fr 1fr;gap:16px}.anamnese-data div {background:#f7f5fb;border-radius:10px;padding:14px;overflow-wrap:anywhere}.anamnese-data dt{font-weight:700}.anamnese-data dd{margin:6px 0 0;white-space:pre-wrap}.notice{padding:12px;background:#e7f4ed;color:#235b3e;border-radius:9px;margin:14px 0}.errorlist{color:#9b2424}.patient-select{display:flex;align-items:end;gap:12px}.patient-select div{flex:1}@media(max-width:650px){.anamnese-form,.anamnese-data{grid-template-columns:1fr}.patient-select{flex-wrap:wrap}}
+</style>
+<header class="hero"><div><p class="eyebrow">HISTÓRICO DE SAÚDE</p><h1>Anamnese</h1><p>Cadastre e mantenha suas informações de saúde atualizadas.</p></div></header>
+<section class="card"><form method="get" class="patient-select"><div><label for="paciente">Paciente de demonstração</label><select name="paciente" id="paciente" {% if not pacientes %}disabled{% endif %}>{% for p in pacientes %}<option value="{{ p.pk }}" {% if p == paciente %}selected{% endif %}>{{ p.nome }}</option>{% empty %}<option>Nenhum paciente cadastrado</option>{% endfor %}</select></div><button {% if not pacientes %}disabled{% endif %}>Consultar</button></form></section>
+{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% if paciente %}
+<section class="card" style="margin-top:20px"><div class="section-head"><div><p class="eyebrow">{{ paciente.nome }}</p><h2>{% if editar %}{% if registro %}Atualizar anamnese{% else %}Cadastrar anamnese{% endif %}{% else %}Informações cadastradas{% endif %}</h2></div>{% if registro and not editar %}<span class="status">Salvo no banco</span>{% endif %}</div>
+{% if editar %}<form method="post" class="anamnese-form">{% csrf_token %}<input type="hidden" name="paciente" value="{{ paciente.pk }}">{{ form.non_field_errors }}{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}<div class="wide"><button type="submit">Salvar informações</button> {% if registro %}<a href="?paciente={{ paciente.pk }}">Cancelar</a>{% endif %}</div></form>
+{% else %}<dl class="anamnese-data"><div><dt>Queixa principal</dt><dd>{{ registro.queixa_principal|default:'Não informado' }}</dd></div><div><dt>Sintomas</dt><dd>{{ registro.sintomas|default:'Não informado' }}</dd></div><div><dt>Alergias</dt><dd>{{ registro.alergias|default:'Não informado' }}</dd></div><div><dt>Condições de saúde</dt><dd>{{ registro.condicoes_saude|default:'Não informado' }}</dd></div><div><dt>Medicamentos em uso</dt><dd>{{ registro.medicamentos_em_uso|default:'Não informado' }}</dd></div></dl><a class="button" href="?paciente={{ paciente.pk }}&amp;editar=1">Editar informações</a>{% endif %}</section>
+{% else %}<section class="card" style="margin-top:20px"><p>Nenhum paciente cadastrado. Cadastre um paciente para iniciar a anamnese.</p><a class="button" href="{% url 'pacientes' %}">Cadastrar paciente</a></section>{% endif %}
+{% endblock %}
